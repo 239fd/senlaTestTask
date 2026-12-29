@@ -1,0 +1,35 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment: &postgres-env
+      POSTGRES_DB: ${POSTGRES_DB:-senla}
+      POSTGRES_USER: ${POSTGRES_USER:-senla}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-senla}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      <<: *postgres-env
+      POSTGRES_HOST: postgres
+      BINANCE_BASE_URL:
+      BINANCE_SYMBOL:
+      BINANCE_POLLING_ENABLED:
+      BINANCE_POLL_INTERVAL:
+      BINANCE_RATE_LIMIT_BACKOFF:
+    ports:
+      - "127.0.0.1:${APP_PORT:-8080}:8080"
+
+volumes:
+  postgres-data:

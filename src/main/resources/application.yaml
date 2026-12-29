@@ -1,3 +1,24 @@
 spring:
   application:
     name: senlaTest
+  http:
+    client:
+      connect-timeout: 5s
+      read-timeout: 10s
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:senla}
+    username: ${POSTGRES_USER:senla}
+    password: ${POSTGRES_PASSWORD:senla}
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+
+binance:
+  base-url: ${BINANCE_BASE_URL:https://api.binance.com}
+  symbol: ${BINANCE_SYMBOL:BNBUSDT}
+  polling-enabled: ${BINANCE_POLLING_ENABLED:true}
+  poll-interval: ${BINANCE_POLL_INTERVAL:PT30S}
+  rate-limit-backoff: ${BINANCE_RATE_LIMIT_BACKOFF:PT2M}
